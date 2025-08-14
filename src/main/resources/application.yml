@@ -1,0 +1,9 @@
+server:
+  port: 8088
+
+simplekafka:
+  server: localhost:9092
+
+logging:
+  level:
+    root: info
