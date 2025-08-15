@@ -21,6 +21,6 @@ public class DataController {
     log.info("Received POST request body:");
     log.info(requestBody);
     kafkaSender.sendMessage(requestBody);
-    return "Successfully received data: " + requestBody;
+    return "Successfully received data.";
   }
 }

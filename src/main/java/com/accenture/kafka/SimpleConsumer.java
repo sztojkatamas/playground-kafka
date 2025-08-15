@@ -4,16 +4,17 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Properties;
+import java.util.concurrent.ConcurrentLinkedDeque;
 
 @Slf4j
 @Service
@@ -21,6 +22,7 @@ public class SimpleConsumer {
   private final Properties props = new Properties();
   private volatile boolean shouldRun = true;
   private Thread consumerThread;
+  private ConcurrentLinkedDeque<ConsumerRecord<String, String>> recordList = new ConcurrentLinkedDeque<>();
 
   public SimpleConsumer(KafkaConfigProperties kafkaConfig) {
     props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaConfig.getServer());
@@ -44,12 +46,21 @@ public class SimpleConsumer {
 
       while (shouldRun) {
         ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
-        records.forEach(rec -> log.info("Consumed: {}", rec.value()));
+        records.forEach(rec ->
+        {
+          recordList.add(rec);
+          log.info("Consumed: {}", rec.value());
+        });
+
       }
     } catch (Exception e) {
       log.error("An error occurred during consumption", e);
     }
     log.info("Consumer loop has stopped.");
+  }
+
+  public int getNumberOfConsumedItems() {
+    return recordList.size();
   }
 
   @PreDestroy

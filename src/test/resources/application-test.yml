@@ -1,0 +1,13 @@
+server:
+  port: 8077
+
+simplekafka:
+  server: localhost:9099
+
+logging:
+  level:
+    root: info
+    org.springframework.boot.test: warn
+    org.testcontainers: warn
+    org.apache: warn
+

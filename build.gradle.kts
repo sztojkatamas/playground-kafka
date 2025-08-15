@@ -14,6 +14,9 @@ dependencies {
     implementation("org.apache.kafka:kafka-clients:4.0.0")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.testcontainers:localstack:1.21.3")
+    testImplementation("org.testcontainers:junit-jupiter:1.21.3")
+    testImplementation("org.testcontainers:kafka:1.21.3")
 }
 
 tasks.named<Test>("test") {
